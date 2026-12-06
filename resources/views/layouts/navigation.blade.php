@@ -50,6 +50,7 @@
                         <x-dropdown-link :href="route('sentiment.index')">Sentiment analyser</x-dropdown-link>
                         <x-dropdown-link :href="route('reports.index')">Reports</x-dropdown-link>
                         <x-dropdown-link :href="route('profile.edit')">Settings</x-dropdown-link>
+                        <x-dropdown-link :href="route('app.install')">Get the app &amp; notifications</x-dropdown-link>
                         @can('health')
                             <x-dropdown-link :href="route('admin.health-alerts.index')">Health alerts</x-dropdown-link>
                         @endcan
@@ -58,7 +59,7 @@
                         @endcan
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">Log out</x-dropdown-link>
+                            <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').requestSubmit();">Log out</x-dropdown-link>
                         </form>
                     </x-slot>
                 </x-dropdown>

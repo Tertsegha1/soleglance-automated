@@ -1,5 +1,5 @@
 <x-app-layout title="Messages">
-    <div class="grid md:grid-cols-3 gap-0 md:gap-4 h-[calc(100vh-10rem)] min-h-[28rem]">
+    <div class="grid md:grid-cols-3 gap-0 md:gap-4 h-[calc(100dvh-12rem)] md:h-[calc(100dvh-10rem)] min-h-[24rem]">
         <x-card class="overflow-y-auto {{ $conversation ? 'hidden md:block' : '' }}">
             <h1 class="font-semibold p-4 border-b">Messages</h1>
             @forelse ($conversations as $c)

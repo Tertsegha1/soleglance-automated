@@ -32,6 +32,7 @@ See [Project history](#project-history).
 | Health signals | Disease/symptom mentions in public posts and news (4 languages, region-resolved), daily outbreak early warning (CDC EARS C1-C3) with e-mail, in-app and signed-webhook alerts to health officers |
 | Misinformation review | Likely false health claims on public posts go to a human review queue; confirmed items show a fact-check under the post (never auto-removed) |
 | Learning loop | Users and moderators correct labels; corrections retrain models automatically behind a promotion gate; versioned model registry with rollback; drift monitoring (PSI) |
+| Mobile app | Installable on Android and iPhone from the browser (Progressive Web App): home-screen icon, full-screen, phone navigation bar, saved pages for weak or no connection, and push notifications for friend requests, comments, messages and health alerts |
 | Administration | Dashboard, suspend/reinstate/delete users, hide posts, manage news sources, model operations, audit log |
 
 Privacy by design: analytics (trends, topic pages, reports) only ever use
@@ -79,6 +80,30 @@ The analytics container needs trained model files in `analytics/models/`
 (see [Analytics models](#analytics-models)). Without them it falls back
 to the ensemble, then the TF-IDF model, then VADER. On first start it downloads
 about 1.5 GB of pretrained weights, so allow a few minutes before it reports healthy.
+
+## Mobile app
+
+SoleGlance is a Progressive Web App, so the same code serves the website and
+the phone app, and nothing goes through an app store.
+
+* **Install:** signed-in users open **Get the app & notifications** in the
+  account menu (`/get-app`). Android shows an Install button; iPhone users
+  choose **Share → Add to Home Screen** in Safari.
+* **Weak connections:** the service worker (`public/sw.js`) keeps the feed,
+  trending, health, notifications, friends and message pages on the device
+  as they are opened, and shows an offline page for anything else. Saved
+  pages are deleted on log-out or when another account signs in.
+* **Push notifications:** every in-app notification, plus new chat messages
+  (without the message text), is pushed to the devices where the user turned
+  notifications on. Keys are generated automatically on first start. The
+  server only sends to the browser push services of Google, Mozilla, Apple
+  and Microsoft.
+* **Icons:** regenerate with `python scripts/make_icons.py`.
+
+Phones need a public HTTPS address: see **[docs/DEPLOY.md](docs/DEPLOY.md)**
+to put SoleGlance online with automatic HTTPS (`docker-compose.prod.yml`).
+On `localhost` everything except installing on a phone can be tried in a
+desktop browser.
 
 ## Local development
 

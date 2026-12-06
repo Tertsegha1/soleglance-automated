@@ -10,6 +10,7 @@ use App\Http\Controllers\FriendController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReactionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
@@ -20,9 +21,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('feed') : view('welcome'))->name('home');
 Route::get('/avatar/{username}.svg', [UserController::class, 'avatar'])->name('avatar');
+// Shown by the service worker when a page is not cached and there is no connection.
+Route::view('/offline', 'offline')->name('offline');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/feed', [FeedController::class, 'index'])->name('feed');
+    Route::view('/get-app', 'app-install')->name('app.install');
+    Route::get('/push/key', [PushSubscriptionController::class, 'key'])->name('push.key');
+    Route::post('/push/subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:writes')->name('push.subscribe');
+    Route::delete('/push/subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
     Route::redirect('/dashboard', '/feed')->name('dashboard');
 
     Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:writes')->name('posts.store');

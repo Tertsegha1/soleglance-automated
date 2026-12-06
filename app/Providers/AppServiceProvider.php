@@ -13,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(\App\Services\Push\PushSender::class, \App\Services\Push\WebPushSender::class);
     }
 
     public function boot(): void

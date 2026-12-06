@@ -1,0 +1,37 @@
+# Production override: a public HTTPS site that phones can install.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Needs in .env (see docs/DEPLOY.md): PUBLIC_HOST, ACME_EMAIL, APP_URL=https://PUBLIC_HOST,
+# PUBLIC_SCHEME=https, PUBLIC_PORT=443, APP_ENV=production, APP_DEBUG=false, real MAIL_*.
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST in .env to your domain}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env for certificate expiry notices}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web]
+    restart: unless-stopped
+
+  # nginx is reached only through Caddy, never directly from the internet.
+  web:
+    ports: !reset []
+
+  app:
+    environment:
+      # Only Caddy can reach the app, so its X-Forwarded-* headers are trusted
+      # (needed for https:// links and secure cookies).
+      TRUSTED_PROXIES: "*"
+
+  # The local test inbox is not part of production.
+  mailpit:
+    profiles: [dev-only]
+
+volumes:
+  caddy-data:
+  caddy-config:

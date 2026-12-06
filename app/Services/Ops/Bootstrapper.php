@@ -48,6 +48,10 @@ class Bootstrapper
             $log[] = 'added ' . count(self::DEFAULT_SOURCES) . ' default news sources';
         }
 
+        if (app(\App\Services\Push\VapidKeys::class)->ensure()) {
+            $log[] = 'generated push notification keys';
+        }
+
         return $log;
     }
 

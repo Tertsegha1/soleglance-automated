@@ -9,7 +9,7 @@ x-app: &app
     args: &vite
       VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
       VITE_REVERB_HOST: ${PUBLIC_HOST:-localhost}
-      VITE_REVERB_PORT: ${APP_PORT:-8000}
+      VITE_REVERB_PORT: ${PUBLIC_PORT:-${APP_PORT:-8000}}
       VITE_REVERB_SCHEME: ${PUBLIC_SCHEME:-http}
   env_file: .env
   environment:

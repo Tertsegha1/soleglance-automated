@@ -77,6 +77,14 @@ class ChatController extends Controller
         $conversation->participants()->updateExistingPivot($me->id, ['last_read_at' => now()]);
 
         broadcast(new MessageSent($message))->toOthers();
+        // Phone notification without the message text, which would otherwise
+        // show on a lock screen.
+        \App\Jobs\SendPushNotification::dispatch($other->id, [
+            'title' => $me->name,
+            'body' => 'Sent you a message',
+            'url' => route('chat.show', $conversation, false),
+            'tag' => 'chat-' . $conversation->id,
+        ]);
 
         if ($request->expectsJson()) {
             return response()->json(MessagePayload::make($message), 201);

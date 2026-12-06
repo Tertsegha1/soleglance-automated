@@ -1,0 +1,12 @@
+# HTTPS front door for production (docker-compose.prod.yml). Caddy obtains
+# and renews a Let's Encrypt certificate for PUBLIC_HOST automatically and
+# proxies everything, WebSockets included, to the nginx container.
+{
+	email {$ACME_EMAIL}
+}
+
+{$PUBLIC_HOST} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	reverse_proxy web:80
+}

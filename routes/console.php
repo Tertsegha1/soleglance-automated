@@ -34,6 +34,24 @@ Artisan::command('app:bootstrap', function () {
     }
 })->purpose('First-start automation: wait for the database, migrate, create the first admin and default news sources');
 
+Artisan::command('mail:test {to}', function (string $to) {
+    $host = config('mail.mailers.smtp.host') . ':' . config('mail.mailers.smtp.port');
+    try {
+        \Illuminate\Support\Facades\Mail::raw(
+            'This is a test message from SoleGlance. If you can read it, outgoing e-mail works.',
+            fn ($m) => $m->to($to)->subject('SoleGlance mail test'),
+        );
+        $this->info("Sent to {$to} via {$host}. Check the inbox (and spam folder).");
+    } catch (\Throwable $e) {
+        $this->error("Sending via {$host} failed: " . $e->getMessage());
+        if (str_contains($e->getMessage(), '535') || str_contains(strtolower($e->getMessage()), 'username and password')) {
+            $this->warn('Gmail rejected the login: MAIL_PASSWORD must be a 16-character app password, not your normal password.');
+        }
+
+        return 1;
+    }
+})->purpose('Send a test e-mail with the current mail settings');
+
 Artisan::command('app:check', function () {
     $problems = app(\App\Services\Ops\SystemCheck::class)->problems();
     $problems ? array_map(fn ($p) => $this->warn($p), $problems) : $this->info('All checks passed.');
